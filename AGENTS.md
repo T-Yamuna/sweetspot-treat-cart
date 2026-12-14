@@ -31,6 +31,6 @@ use the editor.
 
 ## Storefront architecture
 - Keep the two-section SweetSpot page in the index route; informational navigation opens dialogs rather than extra sections.
-- Keep product data and pure search/cart helpers in src/lib/bakery.ts with business-rule tests in src/test/bakery.test.ts.
-- Search and category filters use validated URL state so menu views can be shared; the cart is explicitly session-only React state, not a placed order.
+- Keep product data and pure search helpers in src/lib/bakery.ts with business-rule tests in src/test/bakery.test.ts.
+- Search and category filters use validated URL state so menu views can be shared; the site is static frontend-only with no cart or purchasing state.
 - Product photography uses CDN asset pointers; reserve the hero for the exact user-supplied image and never substitute generated photography there.

@@ -13,9 +13,3 @@ export function filterProducts(query: string, category: string) {
   const normalized = query.trim().toLowerCase();
   return products.filter((product) => (category === "All" || !["Cakes", "Cupcakes", "Brownies", "Cookies"].includes(category) || product.category === category) && `${product.name} ${product.description}`.toLowerCase().includes(normalized));
 }
-export function changeQuantity(cart: Record<string, number>, id: string, amount: number) {
-  if (!products.some((product) => product.id === id)) return cart;
-  return { ...cart, [id]: Math.max(0, (cart[id] ?? 0) + amount) };
-}
-export function cartCount(cart: Record<string, number>) { return products.reduce((sum, product) => sum + (cart[product.id] ?? 0), 0); }
-export function cartTotal(cart: Record<string, number>) { return products.reduce((sum, product) => sum + product.price * (cart[product.id] ?? 0), 0); }

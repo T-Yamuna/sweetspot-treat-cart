@@ -1,9 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { ArrowRight, CakeSlice, Cookie, Heart, Leaf, Minus, Plus, Search, ShoppingBag, Sparkles, X } from "lucide-react";
+import { ArrowRight, CakeSlice, Cookie, Heart, Leaf, Search, Sparkles, X } from "lucide-react";
 import { z } from "zod";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { products, filterProducts, cartCount, cartTotal, changeQuantity } from "@/lib/bakery";
+import { filterProducts } from "@/lib/bakery";
 import bakeryPhoto from "@/assets/bakery.jpeg.asset.json";
 
 export const Route = createFileRoute("/")({
@@ -22,15 +22,10 @@ export const Route = createFileRoute("/")({
 function Index() {
   const { q = "", category = "All" } = Route.useSearch();
   const navigate = Route.useNavigate();
-  const [cart, setCart] = useState<Record<string, number>>({});
-  const [cartOpen, setCartOpen] = useState(false);
   const [info, setInfo] = useState<"About Us" | "Contact" | null>(null);
-  const [announcement, setAnnouncement] = useState("");
   const [hydrated, setHydrated] = useState(false);
   useEffect(() => { setHydrated(true); }, []);
   const visibleProducts = filterProducts(q, category);
-  const count = cartCount(cart);
-  const updateCart = (id: string, amount: number) => setCart((previous) => changeQuantity(previous, id, amount));
   const scrollMenu = () => document.getElementById("menu")?.scrollIntoView({ behavior: "smooth" });
   return (
     <div className="storefront" data-testid={hydrated ? "storefront-ready" : "storefront"}>
@@ -46,7 +41,6 @@ function Index() {
           </nav>
           <div className="nav-tools">
             <label className="search-box"><Search size={17} /><input aria-label="Search bakery products" placeholder="Find your sweet treat..." value={q} onChange={(event) => { void navigate({ to: ".", search: (previous) => ({ ...previous, q: event.target.value || undefined }), replace: true, resetScroll: false }); }} />{q && <button aria-label="Clear search" onClick={() => { void navigate({ to: ".", search: (previous) => ({ ...previous, q: undefined }), resetScroll: false }); }}><X size={14}/></button>}</label>
-            <button className="cart-button" aria-label={`Open shopping cart, ${count} items`} onClick={() => setCartOpen(true)}><ShoppingBag size={21} strokeWidth={1.5}/><span>{count}</span></button>
           </div>
         </div>
       </header>
@@ -57,7 +51,7 @@ function Index() {
             <div className="eyebrow"><span/> WELCOME TO SWEETSPOT</div>
             <h1>Baked with Love,<br/>Served with<br/><em>Happiness.</em></h1>
             <p>Fresh homemade cakes, delicious cupcakes and delightful treats, specially made to sweeten your special moments.</p>
-            <div className="hero-actions"><button className="button-primary" onClick={scrollMenu}>Explore Our Menu <ArrowRight size={17}/></button><button className="button-outline" onClick={scrollMenu}>Order Now <ShoppingBag size={16}/></button></div>
+            <div className="hero-actions"><button className="button-primary" onClick={scrollMenu}>Explore Our Menu <ArrowRight size={17}/></button><button className="button-outline" onClick={scrollMenu}>View Menu <ArrowRight size={16}/></button></div>
             <div className="hero-note"><Heart size={15} /> A little homemade. A whole lot of love.</div>
           </div>
           <div className="hero-benefits"><span><Leaf size={18}/> Freshly baked</span><i/><span><Heart size={18}/> Homemade with love</span><i/><span><CakeSlice size={18}/> Happiness in every bite</span></div>
@@ -67,14 +61,12 @@ function Index() {
           <div className="category-filters" aria-label="Product categories">{["All", "Cakes", "Cupcakes", "Brownies", "Cookies"].map((name) => <button key={name} aria-pressed={category === name} className={category === name ? "selected" : ""} onClick={() => { void navigate({ to: ".", search: (previous) => ({ ...previous, category: name === "All" ? undefined : name }), resetScroll: false }); }}>{name === "All" ? <Sparkles size={15}/> : name === "Cookies" ? <Cookie size={15}/> : <CakeSlice size={15}/>} {name}</button>)}</div>
           <div className="product-grid">{visibleProducts.map((product) => <article className="product-card" key={product.id}>
             <div className="product-photo"><img src={product.image} alt={product.name} width={512} height={512} loading="lazy"/>{product.id === "truffle" && <span className="product-badge"><Heart size={11}/> A fan favorite</span>}</div>
-            <div className="product-content"><span className="product-category">{product.category}</span><h3>{product.name}</h3><p>{product.description}</p><div className="product-bottom"><strong>₹{product.price}</strong><button aria-label={`Add ${product.name} to cart`} onClick={() => { updateCart(product.id, 1); setAnnouncement(`${product.name} added to your cart.`); }}>Add to Cart <Plus size={15}/></button></div></div>
+            <div className="product-content"><span className="product-category">{product.category}</span><h3>{product.name}</h3><p>{product.description}</p><div className="product-bottom"><strong>₹{product.price}</strong><button type="button">View Product</button></div></div>
           </article>)}</div>
           {visibleProducts.length === 0 && <div className="empty-results"><Search size={28}/><h3>No treats found</h3><p>Try another search or category to find your little slice of happiness.</p><button className="button-outline" onClick={() => { void navigate({ to: ".", search: {}, resetScroll: false }); }}>Show all treats</button></div>}
           <div className="menu-love"><Heart size={16}/><span>Made in small batches. Made for big smiles.</span></div>
         </section>
       </main>
-      <div className="cart-announcement" role="status">{announcement}</div>
-      <Dialog open={cartOpen} onOpenChange={setCartOpen}><DialogContent className="bakery-dialog"><DialogTitle className="dialog-heading">Your sweet little bag</DialogTitle><DialogDescription>{count ? `${count} freshly baked treats selected. Your cart is kept for this visit.` : "A little happiness is just one treat away."}</DialogDescription>{count === 0 ? <div className="empty-cart"><ShoppingBag size={42} strokeWidth={1}/><p>Your bag is waiting for something sweet.</p><button className="button-primary" onClick={() => { setCartOpen(false); scrollMenu(); }}>Explore Our Menu <ArrowRight size={16}/></button></div> : <><div className="cart-items">{products.filter((product) => (cart[product.id] ?? 0) > 0).map((product) => <div className="cart-item" key={product.id}><img src={product.image} width={64} height={64} alt={product.name}/><div><h3>{product.name}</h3><span>₹{product.price}</span></div><div className="quantity-controls"><button aria-label={`Remove one ${product.name}`} onClick={() => updateCart(product.id, -1)}><Minus size={14}/></button><span>{cart[product.id]}</span><button aria-label={`Add one ${product.name}`} onClick={() => updateCart(product.id, 1)}><Plus size={14}/></button></div></div>)}</div><div className="cart-total"><span>Total</span><strong>₹{cartTotal(cart)}</strong></div><p className="checkout-note">Online checkout isn’t available yet. Your selections aren’t an order.</p><button className="button-primary" onClick={() => { setCartOpen(false); scrollMenu(); }}>Keep exploring <ArrowRight size={16}/></button></>}</DialogContent></Dialog>
       <Dialog open={info !== null} onOpenChange={(open) => { if (!open) setInfo(null); }}><DialogContent className="bakery-dialog"><DialogTitle className="dialog-heading">{info}</DialogTitle><DialogDescription>{info === "About Us" ? "SweetSpot — Homemade Happiness. Fresh homemade cakes, delicious cupcakes and delightful treats, baked with love for your special moments." : "Our contact details are coming soon. In the meantime, explore our collection and find your favorite treats."}</DialogDescription></DialogContent></Dialog>
     </div>
   );
