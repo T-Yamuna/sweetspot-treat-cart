@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Storefront architecture
+- Keep the two-section SweetSpot page in the index route; informational navigation opens dialogs rather than extra sections.
+- Keep product data and pure search/cart helpers in src/lib/bakery.ts with business-rule tests in src/test/bakery.test.ts.
+- Search and category filters use validated URL state so menu views can be shared; the cart is explicitly session-only React state, not a placed order.
+- Product photography uses CDN asset pointers; reserve the hero for the exact user-supplied image and never substitute generated photography there.
